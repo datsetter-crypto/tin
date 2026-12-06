@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Học Kì 1 - Tin Học 10</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn và hiệu ứng mượt mà */
+        html {
+            scroll-behavior: smooth;
+        }
+        code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Ẩn thanh cuộn ngang cho thanh tab trên mobile nhưng vẫn cuộn được */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800 min-h-screen flex flex-col">
+
+    <!-- Header cố định phía trên -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Logo & Tiêu đề -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Tin Học 10 - Ôn Tập HK1</h1>
+                            <p class="text-xs text-slate-500 font-medium">Hệ thống luyện tập & giải thích tự động</p>
+                        </div>
+                    </div>
+                    <!-- Nút Reset trên Mobile -->
+                    <button onclick="openResetModal()" class="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Làm lại
+                    </button>
+                </div>
+
+                <!-- Nút Reset trên Desktop -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-200 transition cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Làm lại từ đầu</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bảng thống kê tiến độ thời gian thực -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-3 pt-3 border-t border-slate-100">
+                <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tiến độ</div>
+                        <div class="text-base sm:text-lg font-bold text-slate-800" id="stat-progress">0 / 81</div>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-slate-200/70 text-slate-600 flex items-center justify-center">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="bg-emerald-50/70 rounded-xl px-3 py-2 border border-emerald-200/70 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Trả lời đúng</div>
+                        <div class="text-base sm:text-lg font-bold text-emerald-700" id="stat-correct">0</div>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="bg-rose-50/70 rounded-xl px-3 py-2 border border-rose-200/70 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Trả lời sai</div>
+                        <div class="text-base sm:text-lg font-bold text-rose-700" id="stat-wrong">0</div>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="bg-indigo-50/70 rounded-xl px-3 py-2 border border-indigo-200/70 flex items-center justify-between">
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">Điểm trắc nghiệm</div>
+                        <div class="text-base sm:text-lg font-bold text-indigo-700" id="stat-score">0.00 đ</div>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh điều hướng 3 phần & Bộ lọc -->
+    <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5">
+        <!-- Tabs chuyển đổi phần -->
+        <div class="flex overflow-x-auto no-scrollbar gap-2 p-1.5 bg-slate-200/70 rounded-2xl border border-slate-200">
+            <button onclick="switchTab('part1')" id="tab-part1" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-white text-indigo-700 shadow-sm">
+                <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
+                <span>Phần 1: Trắc nghiệm (45)</span>
+            </button>
+            <button onclick="switchTab('part2')" id="tab-part2" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                <i data-lucide="split" class="w-4 h-4 shrink-0"></i>
+                <span>Phần 2: Đúng / Sai (9)</span>
+            </button>
+            <button onclick="switchTab('part3')" id="tab-part3" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i>
+                <span>Phần 3: Tự luận (2)</span>
+            </button>
+        </div>
+
+        <!-- Thanh bộ lọc (hiển thị ở Phần 1 và Phần 2) -->
+        <div id="filter-bar" class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600">
+                <i data-lucide="filter" class="w-4 h-4 text-indigo-600"></i>
+                <span>Lọc hiển thị:</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-xs">
+                    Tất cả (<span id="count-all">45</span>)
+                </button>
+                <button onclick="setFilter('unanswered')" id="filter-unanswered" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    Chưa làm (<span id="count-unanswered">45</span>)
+                </button>
+                <button onclick="setFilter('wrong')" id="filter-wrong" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    Làm sai (<span id="count-wrong">0</span>)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực nội dung chính -->
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+        <!-- Container Phần 1 -->
+        <section id="section-part1" class="space-y-4"></section>
+
+        <!-- Container Phần 2 -->
+        <section id="section-part2" class="space-y-5 hidden"></section>
+
+        <!-- Container Phần 3 -->
+        <section id="section-part3" class="space-y-6 hidden"></section>
+
+        <!-- Thông báo khi bộ lọc không có câu hỏi nào -->
+        <div id="empty-filter-state" class="hidden text-center py-14 px-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="sparkles" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800" id="empty-title">Không có câu hỏi nào trong mục này!</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto" id="empty-desc">Bạn đã hoàn thành hoặc không có câu nào khớp với bộ lọc hiện tại.</p>
+            <button onclick="setFilter('all')" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+                Xem tất cả câu hỏi
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Đề cương ôn tập Học kì 1 - Môn Tin học 10</p>
+            <p>Dữ liệu tiến độ được tự động lưu trên trình duyệt của bạn.</p>
+        </div>
+    </footer>
+
+    <!-- Modal xác nhận Làm lại từ đầu (thay thế confirm() theo chuẩn UI) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Xác nhận làm lại từ đầu?</h3>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                Toàn bộ câu trả lời và điểm số hiện tại của bạn ở cả Phần 1 và Phần 2 sẽ bị xóa để bắt đầu lượt luyện tập mới.
+            </p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                    Hủy bỏ
+                </button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer shadow-sm">
+                    Xóa & Làm lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast thông báo copy code -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg fade-in">
+        <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">Đã sao chép mã nguồn Python!</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DỮ LIỆU ĐỀ CƯƠNG ÔN TẬP TIN HỌC 10 - HỌC KÌ 1
+        // =========================================================================
+
+        const part1Data = [
+            {
+                id: 1,
+                label: "Câu 1",
+                question: "Khẳng định nào sau đây là chính xác khi nói về mối quan hệ giữa thông tin và dữ liệu?",
+                options: {
+                    A: "Dữ liệu là ý nghĩa được rút ra từ thông tin sau khi con người tiếp nhận và xử lí.",
+                    B: "Thông tin là các tín hiệu vật lí thô chưa qua xử lí, còn dữ liệu là hiểu biết của con người.",
+                    C: "Thông tin là ý nghĩa của dữ liệu; dữ liệu là thông tin đã được đưa vào máy tính để lưu trữ và xử lí.",
+                    D: "Thông tin và dữ liệu là hai khái niệm hoàn toàn đồng nhất và luôn có thể thay thế cho nhau."
+                },
+                correct: "C",
+                explanation: "Dữ liệu là thông tin được lưu trữ/xử lí trên máy tính (dạng số, văn bản, hình ảnh...), còn thông tin là ý nghĩa mà con người rút ra được từ dữ liệu đó."
+            },
+            {
+                id: 2,
+                label: "Câu 2",
+                question: "Trong các bước của quá trình xử lí thông tin trong máy tính, thứ tự diễn ra đúng quy trình là:",
+                options: {
+                    A: "Xử lí thông tin -> Nhập dữ liệu -> Xuất kết quả.",
+                    B: "Nhập thông tin/dữ liệu -> Xử lí dữ liệu (kèm lưu trữ) -> Xuất thông tin kết quả.",
+                    C: "Xuất dữ liệu -> Nhập dữ liệu -> Lưu trữ dữ liệu vào bộ nhớ.",
+                    D: "Lưu trữ thông tin -> Xuất thông tin -> Xử lí dữ liệu."
+                },
+                correct: "B",
+                explanation: "Quy trình xử lí thông tin cơ bản luôn bắt đầu từ đầu vào (Input - Nhập), tiếp theo là Xử lí và Lưu trữ (Process & Storage), cuối cùng là đầu ra (Output - Xuất)."
+            },
+            {
+                id: 3,
+                label: "Câu 3",
+                question: "Trong hệ thống các đơn vị đo dung lượng lưu trữ thông tin số, 1 GB (Gigabyte) tương đương với:",
+                options: {
+                    A: "1000 KB.",
+                    B: "1024 KB.",
+                    C: "1000 MB.",
+                    D: "1024 MB."
+                },
+                correct: "D",
+                explanation: "Trong hệ nhị phân của tin học, các đơn vị đo dung lượng liền kề hơn kém nhau 2^10 = 1024 lần. Do đó 1 GB = 1024 MB."
+            },
+            {
+                id: 4,
+                label: "Câu 4",
+                question: "Một chiếc thẻ nhớ điện thoại có dung lượng ghi trên vỏ là 16 GB. Giả sử mỗi bức ảnh chụp có dung lượng trung bình khoảng 4 MB, thẻ nhớ này có thể lưu trữ tối đa ước tính khoảng bao nhiêu bức ảnh?",
+                options: {
+                    A: "4096 bức ảnh.",
+                    B: "4000 bức ảnh.",
+                    C: "1024 bức ảnh.",
+                    D: "256 bức ảnh."
+                },
+                correct: "A",
+                explanation: "Đổi 16 GB = 16 × 1024 MB = 16384 MB. Số bức ảnh tối đa = 16384 / 4 = 4096 bức ảnh."
+            },
+            {
+                id: 5,
+                label: "Câu 5",
+                question: "Thiết bị nào sau đây KHÔNG phải là một thiết bị thông minh?",
+                options: {
+                    A: "Điện thoại thông minh (Smartphone).",
+                    B: "Đồng hồ thông minh (Smartwatch).",
+                    C: "Máy tính bỏ túi cầm tay đơn giản chỉ tính toán 4 phép tính số học cơ bản.",
+                    D: "Robot hút bụi tự động có cảm biến nhận diện vật cản và lập bản đồ phòng."
+                },
+                correct: "C",
+                explanation: "Máy tính bỏ túi cầm tay cơ bản không có khả năng kết nối mạng, không có cảm biến tương tác thích ứng với môi trường nên không phải thiết bị thông minh."
+            },
+            {
+                id: 6,
+                label: "Câu 6",
+                question: "Đặc điểm cốt lõi giúp phân biệt thiết bị thông minh với các thiết bị điện tử thông thường là gì?",
+                options: {
+                    A: "Có khả năng tự động thực hiện xử lí thông tin, có thể kết nối mạng và tương tác thích ứng với môi trường.",
+                    B: "Sử dụng nguồn điện xoay chiều 220V công suất lớn.",
+                    C: "Được chế tạo hoàn toàn bằng kim loại nguyên khối chống va đập.",
+                    D: "Luôn có kích thước siêu nhỏ gọn và giá thành rẻ hơn thiết bị thông thường."
+                },
+                correct: "A",
+                explanation: "Thiết bị thông minh có hệ điều hành/vi xử lí để tự động xử lí thông tin, kết nối mạng để trao đổi dữ liệu và dùng cảm biến để tương tác với môi trường."
+            },
+            {
+                id: 7,
+                label: "Câu 7",
+                question: "Trong các cuộc cách mạng công nghiệp của nhân loại, cuộc Cách mạng công nghiệp lần thứ tư (Cách mạng 4.0) được thúc đẩy và dẫn dắt chủ yếu bởi thành tựu nào sau đây?",
+                options: {
+                    A: "Động cơ hơi nước và các hệ thống cơ giới hóa dệt may.",
+                    B: "Năng lượng điện và dây chuyền sản xuất hàng loạt.",
+                    C: "Máy tính điện tử và sự ra đời ban đầu của mạng Internet.",
+                    D: "Sự kết hợp giữa hệ thống thực - ảo, Internet vạn vật (IoT), điện toán đám mây và trí tuệ nhân tạo (AI)."
+                },
+                correct: "D",
+                explanation: "A là CMCN 1.0, B là CMCN 2.0, C là CMCN 3.0. CMCN 4.0 gắn liền với AI, IoT, Big Data và điện toán đám mây."
+            },
+            {
+                id: 8,
+                label: "Câu 8",
+                question: "Đóng góp nổi bật nào của Tin học đã làm thay đổi căn bản phương thức quản lí hành chính nhà nước hiện đại?",
+                options: {
+                    A: "Thay thế toàn bộ chữ viết tay bằng việc photocopy văn bản giấy.",
+                    B: "Phát triển Chính phủ điện tử, xây dựng cơ sở dữ liệu quốc gia về dân cư và cung cấp dịch vụ công trực tuyến.",
+                    C: "Tăng cường số lượng cán bộ tiếp nhận hồ sơ trực tiếp tại bàn làm việc.",
+                    D: "Giảm tối đa thời gian sử dụng máy tính của cán bộ công chức cơ quan nhà nước."
+                },
+                correct: "B",
+                explanation: "Chính phủ điện tử và dịch vụ công trực tuyến giúp giải quyết thủ tục nhanh chóng, minh bạch, giảm giấy tờ và thời gian đi lại."
+            },
+            {
+                id: 9,
+                label: "Câu 9",
+                question: "Phần mềm ứng dụng chạy trên nền web (Web Apps) mang lại ưu điểm vượt trội nào so với phần mềm cài đặt truyền thống trên máy tính cá nhân?",
+                options: {
+                    A: "Không bao giờ cần kết nối mạng Internet để hoạt động.",
+                    B: "Không cần cài đặt trực tiếp lên ổ cứng máy tính cá nhân, có thể truy cập sử dụng từ mọi thiết bị có trình duyệt web.",
+                    C: "Luôn có tốc độ xử lí nhanh hơn phần mềm chuyên dụng cài trực tiếp.",
+                    D: "Hoàn toàn miễn phí bản quyền đối với tất cả các chương trình."
+                },
+                correct: "B",
+                explanation: "Web Apps chạy trực tiếp trên trình duyệt web thông qua Internet, tiết kiệm dung lượng ổ cứng và dùng được đa nền tảng."
+            },
+            {
+                id: 10,
+                label: "Câu 10",
+                question: "Dịch vụ lưu trữ trực tuyến Google Drive, OneDrive hay Dropbox thuộc nhóm dịch vụ mạng nào sau đây?",
+                options: {
+                    A: "Dịch vụ tìm kiếm thông tin chuyên biệt.",
+                    B: "Dịch vụ thư điện tử và nhắn tin tức thời.",
+                    C: "Dịch vụ lưu trữ, chia sẻ và đồng bộ dữ liệu đám mây.",
+                    D: "Dịch vụ thiết kế đồ họa vector đa phương tiện."
+                },
+                correct: "C",
+                explanation: "Đây là các nền tảng điện toán đám mây chuyên dùng để lưu trữ trực tuyến, đồng bộ hóa và chia sẻ tệp tin."
+            },
+            {
+                id: 11,
+                label: "Câu 11",
+                question: "Khi sử dụng công cụ dịch tự động trực tuyến (như Google Translate), người dùng cần có thái độ và phương pháp tiếp cận như thế nào là đúng đắn nhất?",
+                options: {
+                    A: "Sử dụng bản dịch máy làm tài liệu tham khảo nhanh và luôn cần kiểm tra, biên tập lại ngữ nghĩa cho phù hợp ngữ cảnh.",
+                    B: "Tuyệt đối tin tưởng 100% vào kết quả dịch vì máy móc dịch chính xác tuyệt đối trong mọi hoàn cảnh.",
+                    C: "Chỉ dịch từng từ đơn lẻ, không bao giờ dịch cả câu hay đoạn văn dài.",
+                    D: "Sao chép nguyên văn bản dịch để nộp bài hoặc dịch các hợp đồng pháp lí quan trọng mà không cần đọc lại."
+                },
+                correct: "A",
+                explanation: "Công cụ dịch máy đôi khi chưa hiểu hết sắc thái ngữ cảnh hoặc thuật ngữ chuyên ngành, nên cần con người kiểm tra và hiệu đính lại."
+            },
+            {
+                id: 12,
+                label: "Câu 12",
+                question: "Khi chia sẻ một tệp văn bản từ dịch vụ lưu trữ đám mây cho nhóm bạn cùng làm bài tập, để các bạn có thể bổ sung nội dung vào tài liệu thì em cần cấp quyền nào sau đây?",
+                options: {
+                    A: "Quyền chỉ xem (Viewer).",
+                    B: "Quyền chỉnh sửa (Editor).",
+                    C: "Quyền nhận xét (Commenter).",
+                    D: "Quyền chỉ tải về (Download only)."
+                },
+                correct: "B",
+                explanation: "Chỉ có quyền Editor (Người chỉnh sửa) mới cho phép người được chia sẻ thay đổi, thêm hoặc xóa nội dung trực tiếp trong tệp."
+            },
+            {
+                id: 13,
+                label: "Câu 13",
+                question: "Mạng cục bộ (LAN - Local Area Network) là mạng máy tính có phạm vi địa lí như thế nào?",
+                options: {
+                    A: "Kết nối các máy tính trên phạm vi toàn cầu không giới hạn.",
+                    B: "Kết nối các máy tính trong phạm vi một khu vực hẹp như phòng học, tòa nhà, cơ quan hoặc trường học.",
+                    C: "Kết nối các máy tính giữa nhiều quốc gia và châu lục khác nhau thông qua cáp ngầm đại dương.",
+                    D: "Kết nối các vệ tinh bay ngoài không gian vũ trụ với các trạm mặt đất."
+                },
+                correct: "B",
+                explanation: "LAN là mạng nội bộ giới hạn trong phạm vi nhỏ (gia đình, văn phòng, trường học). Phạm vi toàn cầu là mạng WAN/Internet."
+            },
+            {
+                id: 14,
+                label: "Câu 14",
+                question: "Thiết bị nào sau đây đóng vai trò định tuyến và chuyển tiếp các gói dữ liệu giữa các mạng khác nhau để kết nối mạng LAN với mạng Internet toàn cầu?",
+                options: {
+                    A: "Hub.",
+                    B: "Bàn phím máy tính.",
+                    C: "Router (Bộ định tuyến).",
+                    D: "Card mạng (NIC)."
+                },
+                correct: "C",
+                explanation: "Router (Bộ định tuyến) có nhiệm vụ tìm đường đi tốt nhất cho gói tin và kết nối các mạng khác nhau (như kết nối LAN với Internet)."
+            },
+            {
+                id: 15,
+                label: "Câu 15",
+                question: "Mô hình dịch vụ điện toán đám mây cung cấp các ứng dụng hoàn chỉnh cho người dùng cuối sử dụng trực tiếp qua Internet (ví dụ Gmail, Google Docs) được gọi là:",
+                options: {
+                    A: "IaaS (Dịch vụ hạ tầng).",
+                    B: "PaaS (Dịch vụ nền tảng).",
+                    C: "SaaS (Dịch vụ phần mềm).",
+                    D: "DaaS (Dịch vụ dữ liệu phần cứng)."
+                },
+                correct: "C",
+                explanation: "SaaS (Software as a Service - Phần mềm như một dịch vụ) cung cấp phần mềm hoàn chỉnh chạy trên đám mây cho người dùng cuối."
+            },
+            {
+                id: 16,
+                label: "Câu 16",
+                question: "Hệ thống thu phí không dừng (ETC) tại các trạm thu phí đường cao tốc hoặc công tơ điện tử truyền dữ liệu tự động về trung tâm là ví dụ điển hình ứng dụng công nghệ nào?",
+                options: {
+                    A: "Internet vạn vật (IoT - Internet of Things).",
+                    B: "Mạng máy tính cục bộ dùng dây cáp đồng trục.",
+                    C: "Kỹ thuật in ấn laser văn phòng.",
+                    D: "Ngôn ngữ lập trình thế hệ thứ nhất."
+                },
+                correct: "A",
+                explanation: "IoT kết nối các thiết bị vật lí gắn cảm biến/chip thu phát dữ liệu tự động qua mạng mà không cần con người nhập thủ công."
+            },
+            {
+                id: 17,
+                label: "Câu 17",
+                question: "Loại phần mềm độc hại nào có khả năng tự nhân bản và lây lan độc lập qua hệ thống mạng máy tính mà không cần phải gắn kèm hay chèn vào một tệp chương trình máy chủ khác?",
+                options: {
+                    A: "Virus tin học truyền thống.",
+                    B: "Worm (Sâu máy tính).",
+                    C: "Trojan (Phần mềm gián điệp đội lốt).",
+                    D: "Tệp văn bản thuần túy <code>.txt</code>."
+                },
+                correct: "B",
+                explanation: "Khác với Virus cần vật chủ (tệp chương trình) để bám vào, Worm (Sâu máy tính) tự khai thác lỗ hổng mạng để lây lan độc lập."
+            },
+            {
+                id: 18,
+                label: "Câu 18",
+                question: "Phần mềm độc hại Trojan xâm nhập và gây hại cho máy tính của nạn nhân bằng thủ đoạn nào?",
+                options: {
+                    A: "Đội lốt, ngụy trang dưới dạng một phần mềm tiện ích, trò chơi hữu ích hoặc hấp dẫn để đánh lừa người dùng tải về cài đặt.",
+                    B: "Tự động sao chép qua việc gắn vào khu vực khởi động của đĩa cứng mà không cần người dùng thao tác.",
+                    C: "Làm cho máy tính bị nổ phần cứng ngay lập tức khi cắm nguồn điện.",
+                    D: "Tự động phóng điện từ bàn phím sang người sử dụng máy tính."
+                },
+                correct: "A",
+                explanation: "Đúng như tên gọi \"Con ngựa thành Troy\", Trojan giả danh phần mềm sạch/hữu ích để lừa người dùng tự tay cài đặt vào máy."
+            },
+            {
+                id: 19,
+                label: "Câu 19",
+                question: "Để bảo vệ máy tính cá nhân an toàn trước các nguy cơ tấn công mạng và phần mềm độc hại, biện pháp nào sau đây là KHÔNG phù hợp?",
+                options: {
+                    A: "Cài đặt và thường xuyên cập nhật phần mềm diệt virus chính hãng có uy tín.",
+                    B: "Luôn cập nhật các bản vá lỗi bảo mật định kỳ cho hệ điều hành và trình duyệt.",
+                    C: "Tắt hoàn toàn tường lửa (Firewall) và mở tất cả các cổng mạng để máy tính kết nối nhanh hơn.",
+                    D: "Thận trọng, không mở các liên kết lạ hoặc tệp đính kèm không rõ nguồn gốc trong email."
+                },
+                correct: "C",
+                explanation: "Tắt tường lửa và mở hết cổng mạng khiến máy tính mất đi lớp lá chắn bảo vệ, tạo điều kiện cho tin tặc dễ dàng xâm nhập."
+            },
+            {
+                id: 20,
+                label: "Câu 20",
+                question: "Tấn công 'lừa đảo qua mạng' (Phishing) nhằm mục đích chủ yếu nào sau đây?",
+                options: {
+                    A: "Tăng dung lượng lưu trữ của ổ đĩa cứng máy tính nạn nhân.",
+                    B: "Đánh lừa người dùng đăng nhập vào trang web giả mạo nhằm chiếm đoạt tài khoản, mật khẩu hoặc thông tin thẻ ngân hàng.",
+                    C: "Tự động sửa lỗi chính tả trong văn bản của người dùng trên máy tính.",
+                    D: "Giúp máy tính của người dùng tải phim với tốc độ cao hơn."
+                },
+                correct: "B",
+                explanation: "Phishing dùng email, tin nhắn hoặc website giả mạo các tổ chức uy tín (ngân hàng, mạng xã hội) để đánh cắp thông tin nhạy cảm."
+            },
+            {
+                id: 21,
+                label: "Câu 21",
+                question: "Khi tìm kiếm thông tin phục vụ học tập trên Internet, nguồn tài nguyên nào sau đây thường được đánh giá là có độ tin cậy và tính chính xác cao nhất?",
+                options: {
+                    A: "Trang thông tin điện tử chính thức của các cơ quan chính phủ (.gov), tổ chức giáo dục (.edu) hoặc viện nghiên cứu khoa học uy tín.",
+                    B: "Bài đăng không rõ nguồn gốc của một tài khoản ẩn danh trên diễn đàn mạng xã hội.",
+                    C: "Các trang web quảng cáo bán sản phẩm kèm khuyến mãi khủng.",
+                    D: "Tin nhắn lan truyền dạng 'hãy chia sẻ ngay cho 10 người khác' trong các ứng dụng chat."
+                },
+                correct: "A",
+                explanation: "Các tên miền .gov và .edu được kiểm duyệt chặt chẽ bởi cơ quan nhà nước và tổ chức giáo dục nên có độ tin cậy cao nhất."
+            },
+            {
+                id: 22,
+                label: "Câu 22",
+                question: "Khi khai thác và trích dẫn thông tin, hình ảnh hoặc số liệu từ một trang web trên Internet vào bài báo cáo học tập, học sinh cần tuân thủ quy tắc nào?",
+                options: {
+                    A: "Xóa bỏ hoàn toàn tên tác giả bài gốc để tránh gây hiểu nhầm.",
+                    B: "Ghi rõ nguồn trích dẫn, tác giả và đường dẫn liên kết (URL) của trang tài liệu gốc theo chuẩn trích dẫn khoa học.",
+                    C: "Đăng ký bản quyền bài viết đó dưới tên cá nhân của mình ngay lập tức.",
+                    D: "Tuyên bố mình là người phát minh và tạo ra toàn bộ dữ liệu đó."
+                },
+                correct: "B",
+                explanation: "Ghi rõ nguồn và tác giả là nguyên tắc tôn trọng quyền tác giả và liêm chính học thuật, tránh hành vi đạo văn."
+            },
+            {
+                id: 23,
+                label: "Câu 23",
+                question: "Trong phần mềm quản lí thư điện tử hoặc các ổ đĩa đám mây, mục chứa các thư/tệp nghi ngờ chứa phần mềm độc hại hoặc thư quảng cáo không mong muốn thường được hệ thống tự động đưa vào mục nào?",
+                options: {
+                    A: "Hộp thư đến (Inbox).",
+                    B: "Thư đã gửi (Sent).",
+                    C: "Thư rác / Thư không mong muốn (Spam / Junk).",
+                    D: "Thùng rác vĩnh viễn (Empty Trash)."
+                },
+                correct: "C",
+                explanation: "Bộ lọc tự động của hệ thống email sẽ chuyển các thư quảng cáo hàng loạt hoặc thư nghi ngờ lừa đảo vào mục Spam / Junk."
+            },
+            {
+                id: 24,
+                label: "Câu 24",
+                question: "Khi sử dụng các khóa học trực tuyến mở (E-learning, MOOCs), hành động nào sau đây là hành động tự giác và văn minh của người học?",
+                options: {
+                    A: "Ghi hình bài giảng có bản quyền rồi phát tán công khai lên mạng xã hội để kiếm tiền quảng cáo cá nhân.",
+                    B: "Nghiêm túc tham gia học tập, tích cực thảo luận văn minh và tôn trọng tài sản trí tuệ của giảng viên cùng nền tảng.",
+                    C: "Đưa tài khoản học tập cá nhân cho nhiều người khác dùng chung để vượt qua bài kiểm tra hộ.",
+                    D: "Bình luận khiếm nhã, gây rối trong phòng học trực tuyến của lớp."
+                },
+                correct: "B",
+                explanation: "Học tập nghiêm túc, ứng xử văn minh và không phát tán trái phép bài giảng có bản quyền thể hiện đạo đức số của người học."
+            },
+            {
+                id: 25,
+                label: "Câu 25",
+                question: "Hành vi nào sau đây vi phạm nghiêm trọng Luật An ninh mạng và các quy định pháp luật hiện hành của Việt Nam?",
+                options: {
+                    A: "Tạo lập và phát tán tin tức giả mạo, vu khống làm xúc phạm danh dự của người khác hoặc gây hoang mang trong xã hội.",
+                    B: "Sử dụng Internet để tìm kiếm tài liệu ôn thi môn Tin học.",
+                    C: "Đăng ký tài khoản học tập trực tuyến bằng email của nhà trường cung cấp.",
+                    D: "Chia sẻ bài báo chính thống của Đài Truyền hình Việt Nam về công tác phòng chống bão lụt."
+                },
+                correct: "A",
+                explanation: "Tung tin giả (fake news), vu khống, xúc phạm danh dự nhân phẩm người khác trên không gian mạng là hành vi bị nghiêm cấm theo Luật An ninh mạng."
+            },
+            {
+                id: 26,
+                label: "Câu 27 (Đề cương)",
+                question: "Khi phát hiện một người bạn trong trường học đang bị bạo lực mạng (Cyberbullying) bằng cách bị bêu xấu, đe dọa hoặc cô lập trên hội nhóm mạng xã hội, hành vi ứng xử đúng đắn của em là:",
+                options: {
+                    A: "Tham gia bấm 'Thích' (Like) và viết bình luận trêu đùa phụ họa thêm cho vui.",
+                    B: "Tải các hình ảnh bêu xấu về máy rồi gửi riêng cho các nhóm khác để phát tán rộng rãi.",
+                    C: "Động viên bạn bè, khuyên bạn lưu lại bằng chứng, không đôi co và báo ngay cho thầy cô giáo hoặc phụ huynh để can thiệp kịp thời.",
+                    D: "Giữ thái độ im lặng tuyệt đối và chặn bạn bè khỏi danh bạ liên lạc."
+                },
+                correct: "C",
+                explanation: "Cần lưu giữ bằng chứng (ảnh chụp màn hình), động viên nạn nhân và báo cho người lớn/nhà trường để xử lí kịp thời, tránh hùa theo hay phát tán thêm."
+            },
+            {
+                id: 27,
+                label: "Câu 28 (Đề cương)",
+                question: "Hành vi nào sau đây vi phạm quyền tác giả đối với một tác phẩm phần mềm máy tính?",
+                options: {
+                    A: "Mua giấy phép bản quyền chính thức và cài đặt đúng số lượng máy tính theo thỏa thuận của nhà sản xuất.",
+                    B: "Bẻ khóa (crack) phần mềm thương mại có bản quyền để sử dụng miễn phí hoặc chia sẻ bản bẻ khóa đó cho người khác.",
+                    C: "Sử dụng một phần mềm mã nguồn mở được cấp phép miễn phí theo giấy phép GNU GPL.",
+                    D: "Tự viết một chương trình máy tính mới bằng ngôn ngữ lập trình Python và chia sẻ cho bạn bè học tập."
+                },
+                correct: "B",
+                explanation: "Bẻ khóa (crack) và phát tán trái phép phần mềm thương mại là hành vi xâm phạm quyền sở hữu trí tuệ và bản quyền phần mềm."
+            },
+            {
+                id: 28,
+                label: "Câu 29 (Đề cương)",
+                question: "Điểm khác biệt căn bản nhất giữa ảnh đồ họa điểm ảnh (bitmap) và ảnh đồ họa Vector là gì?",
+                options: {
+                    A: "Ảnh Raster được tạo từ các phương trình toán học, còn ảnh Vector được tạo từ lưới các điểm ảnh pixel.",
+                    B: "Khi phóng to nhiều lần, ảnh Raster không bao giờ bị vỡ nét, còn ảnh Vector sẽ bị nhòe và hiện rõ răng cưa.",
+                    C: "Ảnh Raster được tạo bởi ma trận các điểm ảnh (pixel), khi phóng to dễ bị vỡ hạt; còn ảnh Vector được tạo bởi các công thức toán học nên không bị giảm chất lượng khi co dãn.",
+                    D: "Ảnh Vector luôn có dung lượng tệp lớn gấp nhiều lần so với ảnh Raster cùng kích thước hiển thị."
+                },
+                correct: "C",
+                explanation: "Ảnh điểm ảnh (Raster/Bitmap) lưu thông tin từng pixel nên khi phóng to sẽ lộ các ô vuông (vỡ hạt). Ảnh Vector lưu bằng tọa độ và công thức toán học nên phóng to vô hạn vẫn sắc nét."
+            },
+            {
+                id: 29,
+                label: "Câu 30 (Đề cương)",
+                question: "Phần mềm Inkscape được giới thiệu trong SGK Tin học 10 là phần mềm chuyên dụng dùng để làm gì?",
+                options: {
+                    A: "Soạn thảo văn bản và tính toán bảng tính điện tử.",
+                    B: "Tạo lập và xử lí các sản phẩm đồ họa vector mã nguồn mở.",
+                    C: "Chỉnh sửa và dựng các video phim hoạt hình 3D phức tạp.",
+                    D: "Quản trị và bảo mật hệ thống cơ sở dữ liệu quốc gia."
+                },
+                correct: "B",
+                explanation: "Inkscape là phần mềm đồ họa vector miễn phí, mã nguồn mở dùng để thiết kế logo, biểu tượng, minh họa..."
+            },
+            {
+                id: 30,
+                label: "Câu 31 (Đề cương)",
+                question: "Định dạng tệp mặc định lưu trữ hình ảnh đồ họa vector tiêu chuẩn của phần mềm Inkscape là:",
+                options: {
+                    A: "<code>.jpg</code>",
+                    B: "<code>.bmp</code>",
+                    C: "<code>.svg</code>",
+                    D: "<code>.mp3</code>"
+                },
+                correct: "C",
+                explanation: ".svg (Scalable Vector Graphics) là định dạng đồ họa vector chuẩn mặc định của Inkscape. (.jpg, .bmp là ảnh điểm ảnh; .mp3 là âm thanh)."
+            },
+            {
+                id: 31,
+                label: "Câu 32 (Đề cương)",
+                question: "Trong giao diện của Inkscape, công cụ hình mũi tên đen (Select and Transform objects - phím tắt F1 hoặc S) có chức năng chính là gì?",
+                options: {
+                    A: "Chọn, di chuyển, thay đổi kích thước và xoay các đối tượng hình vẽ trên trang vẽ.",
+                    B: "Vẽ các đoạn thẳng và đường cong Bezier.",
+                    C: "Đổ màu gradient chuyển tiếp cho vùng khép kín.",
+                    D: "Phóng to hoặc thu nhỏ góc nhìn làm việc (Zoom)."
+                },
+                correct: "A",
+                explanation: "Công cụ Select (mũi tên đen) dùng để chọn đối tượng và thực hiện các phép biến đổi cơ bản như di chuyển, co giãn, xoay, lật."
+            },
+            {
+                id: 32,
+                label: "Câu 33 (Đề cương)",
+                question: "Ngôn ngữ lập trình Python thuộc loại ngôn ngữ lập trình nào sau đây?",
+                options: {
+                    A: "Ngôn ngữ máy (chỉ gồm các dãy số nhị phân 0 và 1).",
+                    B: "Hợp ngữ (sử dụng các từ viết tắt của tiếng Anh cổ).",
+                    C: "Ngôn ngữ lập trình bậc cao với cú pháp gần gũi với ngôn ngữ tự nhiên.",
+                    D: "Ngôn ngữ phần cứng dùng để thiết kế vi mạch điện tử."
+                },
+                correct: "C",
+                explanation: "Python là ngôn ngữ lập trình bậc cao phổ biến với cú pháp ngắn gọn, dễ đọc, gần với tiếng Anh tự nhiên."
+            },
+            {
+                id: 33,
+                label: "Câu 34 (Đề cương)",
+                question: "Chương trình dịch của ngôn ngữ Python thuộc loại chương trình dịch nào?",
+                options: {
+                    A: "Biên dịch (Compiler - dịch toàn bộ chương trình sang mã máy rồi mới thực thi).",
+                    B: "Thông dịch (Interpreter - dịch và thực hiện từng câu lệnh một).",
+                    C: "Hợp dịch (Assembler).",
+                    D: "Không cần chương trình dịch vì máy tính hiểu trực tiếp mã Python."
+                },
+                correct: "B",
+                explanation: "Python sử dụng trình thông dịch (Interpreter), đọc, dịch và thực thi lần lượt từng câu lệnh từ trên xuống dưới."
+            },
+            {
+                id: 34,
+                label: "Câu 35 (Đề cương)",
+                question: "Trong môi trường IDLE của Python, để thực thi tệp chương trình đang mở trong cửa sổ soạn thảo, người dùng nhấn phím tắt nào?",
+                options: {
+                    A: "F1.",
+                    B: "F2.",
+                    C: "F5.",
+                    D: "F9."
+                },
+                correct: "C",
+                explanation: "Trong Python IDLE, chọn menu Run -> Run Module hoặc nhấn phím tắt F5 để chạy chương trình."
+            },
+            {
+                id: 35,
+                label: "Câu 36 (Đề cương)",
+                question: "Cửa sổ dòng lệnh tương tác trực tiếp (Interactive Shell) của Python được nhận biết bởi dấu nhắc đặc trưng nào?",
+                options: {
+                    A: "<code>&gt;&gt;&gt;</code>",
+                    B: "<code>:::</code>",
+                    C: "<code>$$$</code>",
+                    D: "<code>###</code>"
+                },
+                correct: "A",
+                explanation: "Dấu nhắc >>> báo hiệu Python Shell đang sẵn sàng nhận và thực thi ngay một câu lệnh đơn lẻ."
+            },
+            {
+                id: 36,
+                label: "Câu 37 (Đề cương)",
+                question: "Lệnh in ra màn hình trong Python là lệnh nào sau đây?",
+                options: {
+                    A: "<code>write()</code>",
+                    B: "<code>echo()</code>",
+                    C: "<code>print()</code>",
+                    D: "<code>read()</code>"
+                },
+                correct: "C",
+                explanation: "Hàm print() dùng để xuất dữ liệu/kết quả ra màn hình chuẩn."
+            },
+            {
+                id: 37,
+                label: "Câu 38 (Đề cương)",
+                question: "Kết quả hiển thị ra màn hình khi thực hiện câu lệnh <code>print('15 + 25 =', 15 + 25)</code> trong Python là:",
+                options: {
+                    A: "<code>15 + 25 = 15 + 25</code>",
+                    B: "<code>15 + 25 = 40</code>",
+                    C: "<code>40</code>",
+                    D: "Báo lỗi cú pháp do không thể ghép xâu với số."
+                },
+                correct: "B",
+                explanation: "Phần đầu '15 + 25 =' nằm trong dấu nháy nên được in nguyên văn dạng xâu; phần sau 15 + 25 là biểu thức số học nên được tính ra kết quả 40."
+            },
+            {
+                id: 38,
+                label: "Câu 39 (Đề cương)",
+                question: "Tệp mã nguồn Python sau khi được soạn thảo và lưu lại sẽ có phần mở rộng mặc định là:",
+                options: {
+                    A: "<code>.doc</code>",
+                    B: "<code>.cpp</code>",
+                    C: "<code>.py</code>",
+                    D: "<code>.pas</code>"
+                },
+                correct: "C",
+                explanation: "Tệp mã nguồn Python có đuôi mở rộng là .py (.cpp là C++, .pas là Pascal, .doc là Word)."
+            },
+            {
+                id: 39,
+                label: "Câu 40 (Đề cương)",
+                question: "Trong Python, quy tắc nào sau đây khi đặt tên biến là CHÍNH XÁC?",
+                options: {
+                    A: "Tên biến có thể bắt đầu bằng chữ số (ví dụ: <code>1_diem</code>).",
+                    B: "Tên biến chỉ gồm chữ cái, chữ số và dấu gạch dưới <code>_</code>, không bắt đầu bằng chữ số, không chứa dấu cách hay kí tự đặc biệt.",
+                    C: "Tên biến có thể trùng hoàn toàn với từ khóa của Python (ví dụ: <code>for</code>, <code>if</code>, <code>while</code>).",
+                    D: "Tên biến không phân biệt chữ hoa và chữ thường (ví dụ: <code>A</code> và <code>a</code> hoàn toàn là một biến)."
+                },
+                correct: "B",
+                explanation: "Tên biến trong Python chỉ chứa chữ cái (a-z, A-Z), chữ số (0-9) và gạch dưới (_); không bắt đầu bằng số; không trùng từ khóa; có phân biệt chữ hoa/thường."
+            },
+            {
+                id: 40,
+                label: "Câu 41 (Đề cương)",
+                question: "Trong các tên định danh sau đây, tên nào là tên biến HỢP LỆ trong Python?",
+                options: {
+                    A: "<code>_tong_diem_10</code>",
+                    B: "<code>diem toan</code>",
+                    C: "<code>2024_tin</code>",
+                    D: "<code>tong$tien</code>"
+                },
+                correct: "A",
+                explanation: "_tong_diem_10 bắt đầu bằng dấu gạch dưới và chỉ chứa chữ cái, chữ số, gạch dưới nên hợp lệ. 'diem toan' sai vì chứa dấu cách; '2024_tin' sai vì bắt đầu bằng số; 'tong$tien' sai vì chứa kí tự đặc biệt $."
+            },
+            {
+                id: 41,
+                label: "Câu 42 (Đề cương)",
+                question: "Cú pháp câu lệnh gán tổng quát trong Python được viết dưới dạng:",
+                options: {
+                    A: "<code>&lt;giá trị&gt; = &lt;tên biến&gt;</code>",
+                    B: "<code>&lt;tên biến&gt; := &lt;biểu thức&gt;</code>",
+                    C: "<code>&lt;tên biến&gt; = &lt;biểu thức hoặc giá trị&gt;</code>",
+                    D: "<code>&lt;tên biến&gt; == &lt;biểu thức&gt;</code>"
+                },
+                correct: "C",
+                explanation: "Python dùng dấu = đơn để gán giá trị/biểu thức bên phải cho tên biến nằm ở bên trái. (Dấu == là phép so sánh bằng)."
+            },
+            {
+                id: 42,
+                label: "Câu 43 (Đề cương)",
+                question: "Cho đoạn lệnh sau thực hiện liên tiếp trong Python: <code>x = 20</code>; <code>y = 6</code>; <code>z = x // y</code>; <code>t = x % y</code>. Giá trị của biến <code>z</code> và <code>t</code> lần lượt là:",
+                options: {
+                    A: "<code>3.33</code> và <code>2</code>",
+                    B: "<code>3</code> và <code>2</code>",
+                    C: "<code>2</code> và <code>3</code>",
+                    D: "<code>3</code> và <code>0</code>"
+                },
+                correct: "B",
+                explanation: "Phép // là chia lấy phần nguyên (20 // 6 = 3), phép % là chia lấy phần dư (20 % 6 = 2 vì 20 = 6×3 + 2)."
+            },
+            {
+                id: 43,
+                label: "Câu 44 (Đề cương)",
+                question: "Trong Python, biểu thức lũy thừa liên tiếp <code>2 ** 3 ** 2</code> có giá trị là bao nhiêu và được thực hiện theo thứ tự ưu tiên nào?",
+                options: {
+                    A: "<code>64</code>, thực hiện từ trái sang phải: <code>(2 ** 3) ** 2 = 8 ** 2 = 64</code>.",
+                    B: "<code>512</code>, thực hiện từ phải sang trái: <code>2 ** (3 ** 2) = 2 ** 9 = 512</code>.",
+                    C: "<code>18</code>, thực hiện nhân số mũ: <code>2 * 3 * 2 = 18</code>.",
+                    D: "Báo lỗi cú pháp vì không thể viết hai dấu lũy thừa liền nhau."
+                },
+                correct: "B",
+                explanation: "Riêng phép lũy thừa ** trong Python có tính kết hợp từ phải sang trái: tính 3 ** 2 = 9 trước, sau đó tính 2 ** 9 = 512."
+            },
+            {
+                id: 44,
+                label: "Câu 45 (Đề cương)",
+                question: "Cho hai biến chuỗi kí tự <code>a = 'Ha'</code> và <code>b = 'Noi'</code>. Câu lệnh <code>s = (a + b + ' ') * 2</code> sẽ gán cho biến <code>s</code> giá trị nào sau đây?",
+                options: {
+                    A: "<code>'HaNoi HaNoi '</code>",
+                    B: "<code>'Ha Noi Ha Noi'</code>",
+                    C: "<code>'HaNoiHaNoi'</code>",
+                    D: "Báo lỗi do không thể nhân chuỗi kí tự với một số nguyên."
+                },
+                correct: "A",
+                explanation: "a + b + ' ' nối thành 'HaNoi ' (có một dấu cách ở cuối). Nhân xâu với 2 sẽ lặp lại xâu đó 2 lần thành 'HaNoi HaNoi '."
+            },
+            {
+                id: 45,
+                label: "Câu 46 (Đề cương)",
+                question: "Cho đoạn chương trình Python sau:<pre class='mt-2 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs sm:text-sm font-mono overflow-x-auto'>a = 10\nb = 5\na = a + b\nb = a - b\na = a - b</pre><span class='block mt-2'>Sau khi thực hiện xong đoạn lệnh trên, giá trị cuối cùng của biến <code>a</code> và <code>b</code> lần lượt là:</span>",
+                options: {
+                    A: "<code>a = 15, b = 5</code>",
+                    B: "<code>a = 5, b = 10</code>",
+                    C: "<code>a = 10, b = 5</code>",
+                    D: "<code>a = 0, b = 15</code>"
+                },
+                correct: "B",
+                explanation: "Đây là thuật toán hoán đổi giá trị 2 biến không dùng biến trung gian: Ban đầu a = 10, b = 5 -> a = 10 + 5 = 15 -> b = 15 - 5 = 10 -> a = 15 - 10 = 5. Kết quả: a = 5, b = 10."
+            }
+        ];
+
+        const part2Data = [
+            {
+                id: 1,
+                title: "Câu 1. Xét các nhận định về các loại phần mềm độc hại và giải pháp bảo đảm an toàn trên không gian mạng:",
+                items: [
+                    {
+                        key: "a",
+                        text: "Worm (sâu máy tính) là phần mềm độc hại có khả năng tự lây truyền độc lập qua hệ thống mạng internet hoặc qua mạng nội bộ mà không cần phải gắn kèm hay lây nhiễm vào tệp chương trình máy chủ khác.",
+                        correct: true,
+                        explanation: "Worm tự nhân bản và phát tán qua lỗ hổng mạng mà không cần vật chủ."
+                    },
+                    {
+                        key: "b",
+                        text: "Trojan là loại phần mềm độc hại có hành vi tự nhân bản tốc độ cao để lấp đầy dung lượng ổ đĩa của người dùng một cách công khai ngay khi tải về.",
+                        correct: false,
+                        explanation: "Trojan hoạt động âm thầm bằng cách ngụy trang dưới dạng phần mềm hữu ích để đánh cắp dữ liệu hoặc mở cửa hậu, chứ không tự nhân bản công khai."
+                    },
+                    {
+                        key: "c",
+                        text: "Windows Defender (Windows Security) là một giải pháp bảo mật và quét virus được tích hợp sẵn hoàn toàn miễn phí trên hệ điều hành Microsoft Windows.",
+                        correct: true,
+                        explanation: "Windows Security được Microsoft tích hợp sẵn miễn phí từ Windows 10/11."
+                    },
+                    {
+                        key: "d",
+                        text: "Người dùng nên mở tất cả các tệp đính kèm và đường link lạ nhận được từ email không rõ người gửi để kiểm tra xem có virus hay không rồi mới xóa.",
+                        correct: false,
+                        explanation: "Tuyệt đối không mở liên kết hoặc tệp đính kèm lạ vì mã độc có thể kích hoạt ngay khi mở."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Câu 2. Xét các phát biểu về việc tìm kiếm và khai thác các nguồn tài nguyên, dịch vụ thông tin trên mạng Internet:",
+                items: [
+                    {
+                        key: "a",
+                        text: "Tất cả các tài liệu, hình ảnh và bài viết được đăng tải công khai trên Internet đều không có bản quyền và người dùng có thể tự do lấy về kinh doanh mà không cần xin phép.",
+                        correct: false,
+                        explanation: "Tài liệu công khai trên mạng vẫn thuộc quyền sở hữu trí tuệ của tác giả, không được tự ý dùng cho mục đích thương mại."
+                    },
+                    {
+                        key: "b",
+                        text: "Google Dịch (Google Translate) hỗ trợ người dùng dịch thuật giữa nhiều ngôn ngữ khác nhau thông qua văn bản nhập trực tiếp, giọng nói và nhận dạng chữ trong hình ảnh.",
+                        correct: true,
+                        explanation: "Google Translate hỗ trợ dịch văn bản, giọng nói, hội thoại và dịch qua camera/hình ảnh."
+                    },
+                    {
+                        key: "c",
+                        text: "Các website có tên miền kết thúc bằng đuôi <code>.gov</code> (cơ quan chính phủ) và <code>.edu</code> (cơ sở giáo dục) thường cung cấp nguồn thông tin chính thống có độ tin cậy khoa học cao.",
+                        correct: true,
+                        explanation: "Đây là hai tên miền được quản lí và cấp phát chặt chẽ cho cơ quan nhà nước và tổ chức giáo dục."
+                    },
+                    {
+                        key: "d",
+                        text: "Khi chia sẻ một tệp từ dịch vụ lưu trữ đám mây cho người khác, việc cấp quyền 'Chỉnh sửa' (Editor) cho phép người nhận có thể sửa đổi nội dung và thậm chí xóa dữ liệu đó khỏi tệp gốc.",
+                        correct: true,
+                        explanation: "Quyền Editor cho phép người nhận thay đổi trực tiếp nội dung của tệp gốc trên đám mây."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Câu 3. Xét các quy định về đạo đức, văn hóa ứng xử và pháp luật khi tham gia hoạt động trên không gian mạng:",
+                items: [
+                    {
+                        key: "a",
+                        text: "Hành vi đăng tải thông tin sai sự thật, xúc phạm uy tín của cơ quan, tổ chức hoặc danh dự của cá nhân khác trên mạng xã hội sẽ bị xử phạt hành chính hoặc truy cứu trách nhiệm hình sự theo Luật An ninh mạng.",
+                        correct: true,
+                        explanation: "Theo Luật An ninh mạng và Nghị định xử phạt vi phạm hành chính, hành vi tung tin giả, vu khống sẽ bị xử lí nghiêm theo pháp luật."
+                    },
+                    {
+                        key: "b",
+                        text: "Quyền tác giả tự động phát sinh kể từ khi tác phẩm được sáng tạo và thể hiện dưới một hình thức vật chất nhất định, không bắt buộc phải đăng ký mới được pháp luật bảo hộ.",
+                        correct: true,
+                        explanation: "Theo Luật Sở hữu trí tuệ, quyền tác giả phát sinh tự động ngay khi tác phẩm định hình dưới dạng vật chất, không phụ thuộc vào việc đã đăng ký hay chưa."
+                    },
+                    {
+                        key: "c",
+                        text: "Việc tải về một bức ảnh có bản quyền trên mạng rồi xóa tên tác giả gốc và ký tên mình vào để nộp dự thi là hành vi hợp pháp vì bức ảnh đã được công khai trên mạng.",
+                        correct: false,
+                        explanation: "Đây là hành vi mạo danh tác giả, xâm phạm nghiêm trọng quyền nhân thân và quyền tài sản của tác giả gốc."
+                    },
+                    {
+                        key: "d",
+                        text: "Bạo lực mạng (Cyberbullying) không gây ra bất kỳ tác hại nào cho nạn nhân vì tất cả các hành động chỉ diễn ra trong môi trường ảo của máy tính.",
+                        correct: false,
+                        explanation: "Bạo lực mạng gây tổn thương tâm lí nặng nề, trầm cảm, ảnh hưởng danh dự và cuộc sống thực của nạn nhân."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Câu 4. Xét các nhận định sau về ngôn ngữ lập trình bậc cao và ngôn ngữ lập trình Python:",
+                items: [
+                    {
+                        key: "a",
+                        text: "Ngôn ngữ lập trình bậc cao có cú pháp gần gũi với ngôn ngữ tự nhiên, tính độc lập cao và không phụ thuộc chặt chẽ vào loại vi xử lý phần cứng như ngôn ngữ máy.",
+                        correct: true,
+                        explanation: "Ngôn ngữ bậc cao viết gần với ngôn ngữ tự nhiên và chạy được trên nhiều kiến trúc phần cứng khác nhau."
+                    },
+                    {
+                        key: "b",
+                        text: "Ngôn ngữ máy là ngôn ngữ duy nhất mà bộ xử lý trung tâm (CPU) của máy tính có thể nhận biết và trực tiếp thực thi mã nhị phân.",
+                        correct: true,
+                        explanation: "CPU chỉ trực tiếp hiểu và thực thi các chỉ thị ở dạng mã nhị phân 0 và 1 của ngôn ngữ máy."
+                    },
+                    {
+                        key: "c",
+                        text: "Python là một ngôn ngữ lập trình dạng biên dịch thuần túy (Compiler), nó sẽ quét toàn bộ chương trình và đóng gói thành tệp thực thi <code>.exe</code> độc lập trước khi chạy.",
+                        correct: false,
+                        explanation: "Python là ngôn ngữ thông dịch (Interpreter), dịch và chạy từng dòng lệnh chứ không biên dịch mặc định ra tệp .exe."
+                    },
+                    {
+                        key: "d",
+                        text: "Cú pháp của Python rất trong sáng, ngắn gọn, dễ đọc, dễ học và hỗ trợ đa nền tảng (chạy trên Windows, Linux, macOS...).",
+                        correct: true,
+                        explanation: "Đây là những ưu điểm nổi bật giúp Python trở thành ngôn ngữ phổ biến hàng đầu hiện nay."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "Câu 5. Xét môi trường làm việc IDLE của ngôn ngữ lập trình Python:",
+                items: [
+                    {
+                        key: "a",
+                        text: "Cửa sổ dòng lệnh tương tác trực tiếp (Shell) có dấu nhắc <code>&gt;&gt;&gt;</code>, cho phép gõ từng câu lệnh và nhận kết quả thực thi hiển thị ngay lập tức sau khi nhấn phím Enter.",
+                        correct: true,
+                        explanation: "Chế độ tương tác Shell thực thi ngay từng lệnh đơn lẻ sau khi nhấn Enter."
+                    },
+                    {
+                        key: "b",
+                        text: "Trong chế độ gõ lệnh trực tiếp (Shell), mọi biến và giá trị đã tính toán vẫn sẽ được lưu trữ vĩnh viễn trên đĩa cứng ngay cả khi tắt máy tính.",
+                        correct: false,
+                        explanation: "Dữ liệu trong Shell chỉ lưu tạm trên bộ nhớ RAM trong phiên làm việc; khi đóng cửa sổ hoặc tắt máy sẽ mất hết."
+                    },
+                    {
+                        key: "c",
+                        text: "Để viết một chương trình gồm nhiều câu lệnh hoàn chỉnh để lưu lại và chạy nhiều lần, người dùng mở cửa sổ soạn thảo thông qua menu File -> New File.",
+                        correct: true,
+                        explanation: "File -> New File mở cửa sổ Script Editor để viết, lưu tệp .py và chạy nhiều lần."
+                    },
+                    {
+                        key: "d",
+                        text: "Phần mở rộng mặc định của tệp chương trình mã nguồn Python khi lưu là <code>.py</code>.",
+                        correct: true,
+                        explanation: "Các tệp mã nguồn Python chuẩn đều có đuôi .py."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "Câu 6. Xét câu lệnh hiển thị dữ liệu <code>print()</code> trong Python:",
+                items: [
+                    {
+                        key: "a",
+                        text: "Lệnh <code>print()</code> có thể in ra màn hình các giá trị thuộc nhiều kiểu dữ liệu khác nhau như số nguyên, số thực, xâu kí tự và kết quả của các biểu thức tính toán.",
+                        correct: true,
+                        explanation: "Hàm print() tự động chuyển đổi và in ra màn hình hầu hết các kiểu dữ liệu và biểu thức."
+                    },
+                    {
+                        key: "b",
+                        text: "Khi in nhiều giá trị phân tách nhau bởi dấu phẩy trong lệnh <code>print()</code>, ví dụ <code>print('Tong =', 5 + 7)</code>, Python sẽ tự động ngăn cách các giá trị bằng một dấu cách.",
+                        correct: true,
+                        explanation: "Tham số mặc định sep=' ' của hàm print() tự động chèn một khoảng trắng giữa các đối số cách nhau bởi dấu phẩy."
+                    },
+                    {
+                        key: "c",
+                        text: "Câu lệnh <code>print('Xin chao')</code> và <code>print(\"Xin chao\")</code> cho kết quả hiển thị ra màn hình hoàn toàn giống nhau.",
+                        correct: true,
+                        explanation: "Trong Python, cặp nháy đơn '...' và cặp nháy kép \"...\" đều dùng để khai báo xâu kí tự như nhau."
+                    },
+                    {
+                        key: "d",
+                        text: "Trong Python, mọi câu lệnh kết thúc bắt buộc phải có dấu chấm phẩy <code>;</code>, nếu không có sẽ bị báo lỗi cú pháp ngay lập tức.",
+                        correct: false,
+                        explanation: "Python dùng sự xuống dòng để phân tách các câu lệnh, không bắt buộc dùng dấu chấm phẩy ; như C/C++ hay Java."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: "Câu 7. Xét các quy tắc định danh và đặt tên biến trong ngôn ngữ lập trình Python:",
+                items: [
+                    {
+                        key: "a",
+                        text: "Tên biến trong Python phân biệt chữ hoa và chữ thường, do đó hai tên biến <code>diem_toan</code> và <code>Diem_Toan</code> là hai biến hoàn toàn khác nhau.",
+                        correct: true,
+                        explanation: "Python có phân biệt chữ hoa và chữ thường (case-sensitive)."
+                    },
+                    {
+                        key: "b",
+                        text: "Tên biến có thể bắt đầu bằng chữ cái hoặc dấu gạch dưới <code>_</code>, nhưng không bao giờ được phép bắt đầu bằng một chữ số.",
+                        correct: true,
+                        explanation: "Đây là quy tắc đặt tên định danh bắt buộc của Python."
+                    },
+                    {
+                        key: "c",
+                        text: "Người lập trình có thể sử dụng các từ khóa của Python như <code>if</code>, <code>for</code>, <code>def</code>, <code>class</code> để đặt làm tên biến cho chương trình ngắn gọn.",
+                        correct: false,
+                        explanation: "Từ khóa (keywords) là những từ dành riêng của ngôn ngữ, tuyệt đối không được dùng làm tên biến."
+                    },
+                    {
+                        key: "d",
+                        text: "Tên biến <code>tong-diem</code> là hợp lệ vì dấu gạch ngang được dùng phổ biến để phân tách từ trong văn bản.",
+                        correct: false,
+                        explanation: "Python hiểu dấu - là phép toán trừ, không được dùng trong tên biến; phải dùng dấu gạch dưới tong_diem."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                title: "Câu 8. Xét cơ chế câu lệnh gán và kiểu dữ liệu của biến trong Python:",
+                items: [
+                    {
+                        key: "a",
+                        text: "Trong Python, người lập trình không cần phải khai báo trước kiểu dữ liệu cho biến; kiểu dữ liệu của biến sẽ tự động được gán và xác định động theo giá trị gán lần đầu.",
+                        correct: true,
+                        explanation: "Python là ngôn ngữ định kiểu động (dynamic typing), kiểu của biến phụ thuộc vào giá trị được gán cho nó."
+                    },
+                    {
+                        key: "b",
+                        text: "Cú pháp lệnh gán đồng thời <code>x, y = 15, 20</code> sẽ gán giá trị 15 cho biến x và 20 cho biến y.",
+                        correct: true,
+                        explanation: "Python cho phép gán đồng thời nhiều biến theo đúng thứ tự tương ứng hai bên dấu =."
+                    },
+                    {
+                        key: "c",
+                        text: "Khi thực hiện lệnh <code>x = 10</code> sau đó thực hiện tiếp <code>x = x + 5</code>, giá trị cuối cùng của biến x là 15.",
+                        correct: true,
+                        explanation: "Biểu thức bên phải 10 + 5 = 15 được tính trước rồi gán đè lại vào biến x."
+                    },
+                    {
+                        key: "d",
+                        text: "Một biến khi đã được gán giá trị thuộc kiểu số nguyên thì trong suốt quá trình chạy chương trình không thể gán lại một giá trị thuộc kiểu xâu kí tự.",
+                        correct: false,
+                        explanation: "Vì Python định kiểu động nên một biến có thể gán lại bằng giá trị thuộc kiểu dữ liệu khác bất cứ lúc nào."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                title: "Câu 9. Xét các phép toán số học và phép toán thao tác với chuỗi kí tự trong Python:",
+                items: [
+                    {
+                        key: "a",
+                        text: "Phép toán chia thực <code>/</code> trong Python luôn luôn trả về một giá trị thuộc kiểu số thực (<code>float</code>), kể cả khi hai số chia hết cho nhau (ví dụ: <code>10 / 2</code> cho kết quả <code>5.0</code>).",
+                        correct: true,
+                        explanation: "Toán tử / luôn thực hiện chia thực và trả về kiểu float."
+                    },
+                    {
+                        key: "b",
+                        text: "Phép toán <code>17 // 5</code> trả về phần nguyên là 3, và phép toán <code>17 % 5</code> trả về phần dư là 2.",
+                        correct: true,
+                        explanation: "17 = 5 × 3 + 2, nên phần nguyên // là 3 và phần dư % là 2."
+                    },
+                    {
+                        key: "c",
+                        text: "Toán tử <code>+</code> áp dụng giữa hai xâu kí tự thực hiện phép nối xâu, ví dụ <code>'Tin' + '10'</code> cho kết quả <code>'Tin10'</code>.",
+                        correct: true,
+                        explanation: "Phép + trên xâu kí tự ghép liền hai xâu lại với nhau."
+                    },
+                    {
+                        key: "d",
+                        text: "Phép toán nhân bản xâu <code>'Python' * 3</code> sẽ báo lỗi kiểu dữ liệu (<code>TypeError</code>) vì không thể thực hiện phép nhân giữa xâu và số nguyên.",
+                        correct: false,
+                        explanation: "Phép nhân xâu với số nguyên n hoàn toàn hợp lệ trong Python, kết quả lặp lại xâu n lần: 'PythonPythonPython'."
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. QUẢN LÝ TRẠNG THÁI (STATE) & LƯU TRỮ LOCALSTORAGE
+        // =========================================================================
+        const STORAGE_KEY = 'tin10_hk1_practice_state_v1';
+
+        let state = {
+            activeTab: 'part1', // 'part1' | 'part2' | 'part3'
+            filter: 'all',      // 'all' | 'unanswered' | 'wrong'
+            p1Answers: {},      // { [questionId]: 'A' | 'B' | 'C' | 'D' }
+            p2Answers: {}       // { [`${qId}_${itemKey}`]: true | false }
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.p1Answers = parsed.p1Answers || {};
+                    state.p2Answers = parsed.p2Answers || {};
+                }
+            } catch (e) {
+                console.warn('Không thể tải dữ liệu từ localStorage:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    p1Answers: state.p1Answers,
+                    p2Answers: state.p2Answers
+                }));
+            } catch (e) {
+                console.warn('Không thể lưu dữ liệu vào localStorage:', e);
+            }
+        }
+
+        // =========================================================================
+        // 3. TÍNH TOÁN THỐNG KÊ & ĐIỂM SỐ
+        // =========================================================================
+        function updateStats() {
+            // Phần 1: 45 câu
+            let p1Answered = 0;
+            let p1Correct = 0;
+            let p1Wrong = 0;
+
+            part1Data.forEach(q => {
+                const ans = state.p1Answers[q.id];
+                if (ans !== undefined) {
+                    p1Answered++;
+                    if (ans === q.correct) p1Correct++;
+                    else p1Wrong++;
+                }
+            });
+
+            // Phần 2: 9 câu * 4 ý = 36 ý
+            let p2Answered = 0;
+            let p2Correct = 0;
+            let p2Wrong = 0;
+            let p2ScorePoints = 0; // Tính điểm theo quy chế chuẩn: 1 ý đúng 0.1đ, 2 ý 0.25đ, 3 ý 0.5đ, 4 ý 1.0đ (mỗi câu tối đa 1 điểm, quy đổi tỉ lệ)
+
+            part2Data.forEach(q => {
+                let qCorrectCount = 0;
+                q.items.forEach(item => {
+                    const key = `${q.id}_${item.key}`;
+                    const ans = state.p2Answers[key];
+                    if (ans !== undefined) {
+                        p2Answered++;
+                        if (ans === item.correct) {
+                            p2Correct++;
+                            qCorrectCount++;
+                        } else {
+                            p2Wrong++;
+                        }
+                    }
+                });
+                if (qCorrectCount === 1) p2ScorePoints += 0.1;
+                else if (qCorrectCount === 2) p2ScorePoints += 0.25;
+                else if (qCorrectCount === 3) p2ScorePoints += 0.5;
+                else if (qCorrectCount === 4) p2ScorePoints += 1.0;
+            });
+
+            const totalItems = part1Data.length + (part2Data.length * 4); // 45 + 36 = 81
+            const totalAnswered = p1Answered + p2Answered;
+            const totalCorrect = p1Correct + p2Correct;
+            const totalWrong = p1Wrong + p2Wrong;
+
+            // Thang điểm 10 cho phần trắc nghiệm: Phần 1 (4.5đ -> mỗi câu 0.1đ) + Phần 2 (4.5đ -> mỗi câu 0.5đ) quy chuẩn về thang 10
+            const rawScore = (p1Correct * 0.1) + (p2ScorePoints * 0.5); // Tổng tối đa 4.5 + 4.5 = 9.0đ -> quy đổi * (10/9)
+            const scaledScore10 = (rawScore * 10) / 9;
+
+            document.getElementById('stat-progress').textContent = `${totalAnswered} / ${totalItems}`;
+            document.getElementById('stat-correct').textContent = totalCorrect;
+            document.getElementById('stat-wrong').textContent = totalWrong;
+            document.getElementById('stat-score').textContent = `${scaledScore10.toFixed(2)} đ`;
+
+            // Cập nhật số lượng trên bộ lọc theo tab hiện tại
+            updateFilterCounts();
+        }
+
+        function updateFilterCounts() {
+            if (state.activeTab === 'part1') {
+                const total = part1Data.length;
+                let unanswered = 0;
+                let wrong = 0;
+                part1Data.forEach(q => {
+                    const ans = state.p1Answers[q.id];
+                    if (ans === undefined) unanswered++;
+                    else if (ans !== q.correct) wrong++;
+                });
+                document.getElementById('count-all').textContent = total;
+                document.getElementById('count-unanswered').textContent = unanswered;
+                document.getElementById('count-wrong').textContent = wrong;
+            } else if (state.activeTab === 'part2') {
+                const total = part2Data.length;
+                let unanswered = 0;
+                let wrong = 0;
+                part2Data.forEach(q => {
+                    const itemStates = q.items.map(it => state.p2Answers[`${q.id}_${it.key}`]);
+                    const hasUnanswered = itemStates.some(v => v === undefined);
+                    const hasWrong = q.items.some(it => {
+                        const val = state.p2Answers[`${q.id}_${it.key}`];
+                        return val !== undefined && val !== it.correct;
+                    });
+                    if (hasUnanswered) unanswered++;
+                    if (hasWrong) wrong++;
+                });
+                document.getElementById('count-all').textContent = total;
+                document.getElementById('count-unanswered').textContent = unanswered;
+                document.getElementById('count-wrong').textContent = wrong;
+            }
+        }
+
+        // =========================================================================
+        // 4. RENDER GIAO DIỆN TỪNG PHẦN
+        // =========================================================================
+
+        function renderPart1() {
+            const container = document.getElementById('section-part1');
+            const emptyState = document.getElementById('empty-filter-state');
+
+            const filtered = part1Data.filter(q => {
+                const ans = state.p1Answers[q.id];
+                if (state.filter === 'unanswered') return ans === undefined;
+                if (state.filter === 'wrong') return ans !== undefined && ans !== q.correct;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            container.innerHTML = filtered.map(q => {
+                const userAns = state.p1Answers[q.id];
+                const isAnswered = userAns !== undefined;
+                const isCorrect = userAns === q.correct;
+
+                // Viền card thay đổi nhẹ theo trạng thái
+                let cardBorder = 'border-slate-200';
+                if (isAnswered) {
+                    cardBorder = isCorrect ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-rose-300 ring-1 ring-rose-100';
+                }
+
+                const optionsHtml = Object.entries(q.options).map(([optKey, optText]) => {
+                    let btnStyle = 'border-slate-200 bg-white hover:bg-slate-50 hover:border-indigo-300 text-slate-700';
+                    let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-300';
+                    let statusIcon = '';
+
+                    if (isAnswered) {
+                        if (optKey === q.correct) {
+                            // Đáp án đúng luôn tô xanh lá
+                            btnStyle = 'border-emerald-500 bg-emerald-50/90 text-emerald-950 font-medium shadow-xs';
+                            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                            statusIcon = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>`;
+                        } else if (optKey === userAns && !isCorrect) {
+                            // Đáp án người dùng chọn bị sai tô đỏ
+                            btnStyle = 'border-rose-500 bg-rose-50/90 text-rose-950 font-medium';
+                            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+                            statusIcon = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>`;
+                        } else {
+                            // Các phương án còn lại làm mờ nhẹ
+                            btnStyle = 'border-slate-200 bg-slate-50/50 text-slate-400 opacity-75';
+                            badgeStyle = 'bg-slate-100 text-slate-400 border-slate-200';
+                        }
+                    }
+
+                    return `
+                        <button
+                            onclick="selectPart1(${q.id}, '${optKey}')"
+                            class="w-full text-left p-3 sm:p-3.5 rounded-xl border transition-all flex items-start gap-3 cursor-pointer ${btnStyle}"
+                        >
+                            <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 transition-colors ${badgeStyle}">
+                                ${optKey}
+                            </span>
+                            <span class="flex-1 text-sm sm:text-[15px] leading-relaxed">${optText}</span>
+                            ${statusIcon}
+                        </button>
+                    `;
+                }).join('');
+
+                // Hộp giải thích khi đã chọn đáp án
+                let feedbackHtml = '';
+                if (isAnswered) {
+                    if (isCorrect) {
+                        feedbackHtml = `
+                            <div class="mt-4 p-3.5 sm:p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 fade-in">
+                                <div class="flex items-center gap-2 font-bold text-sm text-emerald-800 mb-1">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                    <span>Chính xác! Đáp án đúng là ${q.correct}.</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-emerald-800/90 leading-relaxed pl-6">
+                                    <strong class="font-semibold">Giải thích:</strong> ${q.explanation}
+                                </p>
+                            </div>
+                        `;
+                    } else {
+                        feedbackHtml = `
+                            <div class="mt-4 p-3.5 sm:p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 fade-in">
+                                <div class="flex items-center gap-2 font-bold text-sm text-rose-800 mb-1">
+                                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                                    <span>Chưa chính xác! Bạn chọn ${userAns}, đáp án đúng phải là ${q.correct}.</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-rose-800/95 leading-relaxed pl-6">
+                                    <strong class="font-semibold">Giải thích chi tiết:</strong> ${q.explanation}
+                                </p>
+                            </div>
+                        `;
+                    }
+                }
+
+                return `
+                    <article id="p1-card-${q.id}" class="bg-white rounded-2xl p-4 sm:p-6 border ${cardBorder} shadow-xs transition-all">
+                        <div class="flex items-start justify-between gap-3 mb-3.5">
+                            <div class="flex items-start gap-2.5">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-100 shrink-0">
+                                    ${q.label}
+                                </span>
+                                <h2 class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed pt-0.5">
+                                    ${q.question}
+                                </h2>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            ${optionsHtml}
+                        </div>
+                        ${feedbackHtml}
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderPart2() {
+            const container = document.getElementById('section-part2');
+            const emptyState = document.getElementById('empty-filter-state');
+
+            const filtered = part2Data.filter(q => {
+                const itemStates = q.items.map(it => state.p2Answers[`${q.id}_${it.key}`]);
+                const hasUnanswered = itemStates.some(v => v === undefined);
+                const hasWrong = q.items.some(it => {
+                    const val = state.p2Answers[`${q.id}_${it.key}`];
+                    return val !== undefined && val !== it.correct;
+                });
+
+                if (state.filter === 'unanswered') return hasUnanswered;
+                if (state.filter === 'wrong') return hasWrong;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            container.innerHTML = filtered.map(q => {
+                // Đếm số ý đúng của câu lớn này
+                let answeredCount = 0;
+                let correctCount = 0;
+                q.items.forEach(it => {
+                    const val = state.p2Answers[`${q.id}_${it.key}`];
+                    if (val !== undefined) {
+                        answeredCount++;
+                        if (val === it.correct) correctCount++;
+                    }
+                });
+
+                const itemsHtml = q.items.map(it => {
+                    const stateKey = `${q.id}_${it.key}`;
+                    const userVal = state.p2Answers[stateKey];
+                    const isAnswered = userVal !== undefined;
+                    const isCorrect = userVal === it.correct;
+
+                    let rowBg = 'bg-slate-50/70 border-slate-200';
+                    if (isAnswered) {
+                        rowBg = isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200';
+                    }
+
+                    // Nút ĐÚNG
+                    let trueBtnClass = 'border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:border-indigo-300';
+                    if (isAnswered) {
+                        if (it.correct === true) {
+                            trueBtnClass = 'border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs';
+                        } else if (userVal === true && !isCorrect) {
+                            trueBtnClass = 'border-rose-600 bg-rose-600 text-white font-bold shadow-xs';
+                        } else {
+                            trueBtnClass = 'border-slate-200 bg-slate-100 text-slate-400 opacity-60';
+                        }
+                    }
+
+                    // Nút SAI
+                    let falseBtnClass = 'border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:border-indigo-300';
+                    if (isAnswered) {
+                        if (it.correct === false) {
+                            falseBtnClass = 'border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs';
+                        } else if (userVal === false && !isCorrect) {
+                            falseBtnClass = 'border-rose-600 bg-rose-600 text-white font-bold shadow-xs';
+                        } else {
+                            falseBtnClass = 'border-slate-200 bg-slate-100 text-slate-400 opacity-60';
+                        }
+                    }
+
+                    let explanationBox = '';
+                    if (isAnswered) {
+                        const ansText = it.correct ? 'ĐÚNG' : 'SAI';
+                        if (isCorrect) {
+                            explanationBox = `
+                                <div class="mt-2.5 pt-2.5 border-t border-emerald-200/80 text-xs sm:text-sm text-emerald-900 flex items-start gap-2 fade-in">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <span class="font-bold text-emerald-800">Chính xác (${ansText}):</span> ${it.explanation}
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            explanationBox = `
+                                <div class="mt-2.5 pt-2.5 border-t border-rose-200/80 text-xs sm:text-sm text-rose-900 flex items-start gap-2 fade-in">
+                                    <i data-lucide="x-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <span class="font-bold text-rose-800">Sai rồi! Đáp án đúng là ${ansText}:</span> ${it.explanation}
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+
+                    return `
+                        <div class="p-3.5 sm:p-4 rounded-xl border ${rowBg} transition-all">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-start gap-2.5 flex-1">
+                                    <span class="w-6 h-6 rounded-md bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                        ${it.key})
+                                    </span>
+                                    <p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed">${it.text}</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                                    <button
+                                        onclick="selectPart2(${q.id}, '${it.key}', true)"
+                                        class="px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold transition cursor-pointer min-w-[68px] ${trueBtnClass}"
+                                    >
+                                        Đúng
+                                    </button>
+                                    <button
+                                        onclick="selectPart2(${q.id}, '${it.key}', false)"
+                                        class="px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold transition cursor-pointer min-w-[68px] ${falseBtnClass}"
+                                    >
+                                        Sai
+                                    </button>
+                                </div>
+                            </div>
+                            ${explanationBox}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <article class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+                                ${q.title}
+                            </h2>
+                            <span class="inline-flex items-center self-start sm:self-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 shrink-0">
+                                Đúng ${correctCount}/${q.items.length} ý
+                            </span>
+                        </div>
+                        <div class="space-y-3">
+                            ${itemsHtml}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderPart3() {
+            const container = document.getElementById('section-part3');
+            const pythonSampleCode = `# 1. Gán số lượng và đơn giá từng mặt hàng
+so_luong_vo = 35
+don_gia_vo = 9000
+
+so_luong_compa = 10
+don_gia_compa = 16000
+
+# 2. Tính tổng tiền ban đầu, tiền giảm giá và tiền thực tế phải trả
+tong_tien_ban_dau = so_luong_vo * don_gia_vo + so_luong_compa * don_gia_compa
+tien_giam_gia = tong_tien_ban_dau * 0.1
+tien_phai_tra = tong_tien_ban_dau - tien_giam_gia
+
+# 3. In kết quả ra màn hình
+print('Tổng số tiền thực tế lớp 10A phải thanh toán là:', int(tien_phai_tra), 'đồng')`;
+
+            container.innerHTML = `
+                <!-- Câu 1 Tự luận -->
+                <article class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-xs sm:text-sm shrink-0">
+                            Câu 1
+                        </span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                            Nêu khái niệm biến, quy tắc đặt tên biến và cú pháp câu lệnh gán trong Python (SGK Tin học 10 - trang 93).
+                        </h2>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Khung nháp tự luyện của em (không bắt buộc):
+                        </label>
+                        <textarea rows="3" placeholder="Gõ câu trả lời nháp của em vào đây trước khi đối chiếu đáp án chuẩn..." class="w-full rounded-xl border border-slate-200 p-3 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition"></textarea>
+                    </div>
+
+                    <button onclick="toggleEssayAnswer('essay-ans-1', this)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm border border-indigo-200 transition cursor-pointer">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        <span>Xem đáp án chuẩn</span>
+                    </button>
+
+                    <div id="essay-ans-1" class="hidden mt-4 p-4 sm:p-5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-slate-800 space-y-3 text-sm leading-relaxed fade-in">
+                        <div>
+                            <h3 class="font-bold text-emerald-900 flex items-center gap-1.5">
+                                <i data-lucide="bookmark-check" class="w-4 h-4 text-emerald-600"></i>
+                                1. Khái niệm biến:
+                            </h3>
+                            <p class="mt-1 text-slate-700">
+                                <strong>Biến</strong> là tên (định danh) của một vùng nhớ dùng để lưu trữ giá trị (dữ liệu) và giá trị này có thể được thay đổi trong quá trình thực hiện chương trình.
+                            </p>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-emerald-900 flex items-center gap-1.5">
+                                <i data-lucide="bookmark-check" class="w-4 h-4 text-emerald-600"></i>
+                                2. Quy tắc đặt tên biến trong Python:
+                            </h3>
+                            <ul class="list-disc pl-5 mt-1 space-y-1 text-slate-700">
+                                <li>Chỉ gồm các chữ cái tiếng Anh (<code>a-z</code>, <code>A-Z</code>), các chữ số (<code>0-9</code>) và dấu gạch dưới (<code>_</code>).</li>
+                                <li>Không được bắt đầu bằng chữ số.</li>
+                                <li>Không chứa dấu cách và các kí tự đặc biệt khác (<code>@</code>, <code>#</code>, <code>$</code>, <code>%</code>, <code>-</code>, ...).</li>
+                                <li>Phân biệt chữ hoa và chữ thường (ví dụ: <code>a</code> và <code>A</code> là hai biến khác nhau).</li>
+                                <li>Không được trùng với các từ khóa của Python (như <code>if</code>, <code>else</code>, <code>for</code>, <code>while</code>, <code>def</code>, <code>print</code>...).</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-emerald-900 flex items-center gap-1.5">
+                                <i data-lucide="bookmark-check" class="w-4 h-4 text-emerald-600"></i>
+                                3. Cú pháp câu lệnh gán:
+                            </h3>
+                            <div class="mt-1.5 p-2.5 bg-white rounded-lg border border-emerald-200 font-mono text-xs sm:text-sm text-indigo-900 font-semibold">
+                                &lt;tên biến&gt; = &lt;biểu thức&gt;
+                            </div>
+                            <p class="mt-1 text-slate-700 text-xs sm:text-sm">
+                                Trong đó dấu <code>=</code> là phép gán; máy tính sẽ tính giá trị của <code>&lt;biểu thức&gt;</code> ở vế phải rồi lưu vào <code>&lt;tên biến&gt;</code> ở vế trái.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Câu 2 Lập trình Python -->
+                <article class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-xs sm:text-sm shrink-0">
+                            Câu 2
+                        </span>
+                        <div class="space-y-2">
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                                Bài toán thực tế lập trình Python: Tính tiền văn phòng phẩm lớp 10A
+                            </h2>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                Đầu năm học, lớp 10A mua <strong>35 quyển vở</strong> với đơn giá <strong>9 000 đồng/quyển</strong> và <strong>10 chiếc compa</strong> với đơn giá <strong>16 000 đồng/chiếc</strong>. Do mua số lượng nhiều cho tập thể, nhà sách có chương trình khuyến mãi <strong>giảm 10%</strong> trên tổng giá trị đơn hàng.
+                            </p>
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-sm text-slate-700 space-y-1">
+                                <p class="font-semibold text-slate-900">Yêu cầu viết đoạn chương trình Python ngắn gọn:</p>
+                                <p>1. Đặt tên biến gợi nhớ và viết các lệnh gán để lưu trữ số lượng, đơn giá của từng mặt hàng.</p>
+                                <p>2. Viết câu lệnh gán tính tổng tiền hàng ban đầu (chưa giảm), số tiền được giảm giá và tổng số tiền thực tế lớp 10A phải thanh toán.</p>
+                                <p>3. Sử dụng câu lệnh <code>print()</code> để in ra màn hình số tiền thực tế phải trả kèm lời thông báo rõ ràng và đơn vị <code>'đồng'</code>.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Vùng soạn thảo code Python nháp của em:
+                        </label>
+                        <textarea rows="5" placeholder="# Viết code Python của em tại đây..." class="w-full rounded-xl border border-slate-200 bg-slate-900 text-emerald-300 font-mono p-3.5 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 transition"></textarea>
+                    </div>
+
+                    <button onclick="toggleEssayAnswer('essay-ans-2', this)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm border border-indigo-200 transition cursor-pointer">
+                        <i data-lucide="code" class="w-4 h-4"></i>
+                        <span>Xem code mẫu & Kết quả chạy</span>
+                    </button>
+
+                    <div id="essay-ans-2" class="hidden mt-4 space-y-3 fade-in">
+                        <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-900">
+                            <div class="flex items-center justify-between px-4 py-2 bg-slate-800 text-slate-300 text-xs font-mono">
+                                <span>bai_tap_lop_10A.py</span>
+                                <button onclick="copyPythonCode()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-white transition cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Sao chép code</span>
+                                </button>
+                            </div>
+                            <pre id="python-code-block" class="p-4 text-xs sm:text-sm font-mono text-slate-100 overflow-x-auto leading-relaxed">${escapeHtml(pythonSampleCode)}</pre>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950 space-y-2">
+                            <div class="font-bold text-emerald-900 flex items-center gap-1.5">
+                                <i data-lucide="terminal" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Kết quả hiển thị trên màn hình (Output):</span>
+                            </div>
+                            <div class="p-2.5 rounded-lg bg-white border border-emerald-200 font-mono text-xs sm:text-sm text-slate-900 font-semibold">
+                                Tổng số tiền thực tế lớp 10A phải thanh toán là: 427500 đồng
+                            </div>
+                            <p class="text-xs sm:text-sm text-emerald-800 leading-relaxed">
+                                <strong>Giải thích tính toán:</strong> Tiền vở = 35 × 9.000 = 315.000đ; Tiền compa = 10 × 16.000 = 160.000đ; Tổng ban đầu = 475.000đ; Giảm 10% = 47.500đ; Thực tế phải trả = <strong>427.500 đồng</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            `;
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 5. XỬ LÝ TƯƠNG TÁC NGƯỜI DÙNG
+        // =========================================================================
+
+        function selectPart1(questionId, optionKey) {
+            state.p1Answers[questionId] = optionKey;
+            saveState();
+            updateStats();
+            renderPart1();
+        }
+
+        function selectPart2(questionId, itemKey, boolValue) {
+            state.p2Answers[`${questionId}_${itemKey}`] = boolValue;
+            saveState();
+            updateStats();
+            renderPart2();
+        }
+
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+
+            // Cập nhật giao diện nút Tab
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:text-slate-900');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+            activeBtn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+
+            // Ẩn/hiện các section
+            document.getElementById('section-part1').classList.add('hidden');
+            document.getElementById('section-part2').classList.add('hidden');
+            document.getElementById('section-part3').classList.add('hidden');
+            document.getElementById('empty-filter-state').classList.add('hidden');
+
+            const filterBar = document.getElementById('filter-bar');
+            if (tabName === 'part3') {
+                filterBar.classList.add('hidden');
+            } else {
+                filterBar.classList.remove('hidden');
+                updateFilterCounts();
+            }
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            renderCurrentTab();
+        }
+
+        function setFilter(filterType) {
+            state.filter = filterType;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-xs');
+                btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+            });
+            const activeFilter = document.getElementById(`filter-${filterType}`);
+            activeFilter.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+            activeFilter.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
+
+            renderCurrentTab();
+        }
+
+        function renderCurrentTab() {
+            if (state.activeTab === 'part1') renderPart1();
+            else if (state.activeTab === 'part2') renderPart2();
+            else if (state.activeTab === 'part3') renderPart3();
+        }
+
+        function toggleEssayAnswer(elementId, btnElement) {
+            const box = document.getElementById(elementId);
+            const isHidden = box.classList.contains('hidden');
+            if (isHidden) {
+                box.classList.remove('hidden');
+                btnElement.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i><span>Ẩn đáp án</span>`;
+            } else {
+                box.classList.add('hidden');
+                btnElement.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i><span>Xem đáp án</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 6. TIỆN ÍCH MODAL RESET & SAO CHÉP CODE
+        // =========================================================================
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            state.p1Answers = {};
+            state.p2Answers = {};
+            saveState();
+            updateStats();
+            setFilter('all');
+            closeResetModal();
+            showToast('Đã xóa lịch sử làm bài. Chúc em ôn tập tốt!');
+        }
+
+        function copyPythonCode() {
+            const codeText = document.getElementById('python-code-block').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép mã nguồn Python vào bộ nhớ tạm!');
+            } catch (err) {
+                showToast('Không thể sao chép tự động, vui lòng bôi đen để chép.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2800);
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        // =========================================================================
+        // 7. KHỞI TẠO ỨNG DỤNG
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateStats();
+            renderPart1();
+            renderPart3();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
